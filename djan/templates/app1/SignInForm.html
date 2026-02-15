@@ -1,0 +1,100 @@
+{% load static %}
+<html>
+    <head></head>
+    <body>
+
+        <div class="wrapper">
+            <div class="background-image"></div>
+
+            <div class="form-container">
+                <div class="register-box">
+                    <h1>Sign In</h1>
+                    <input type="text" id="username" placeholder="Username">
+                    <input type="password" id="password" placeholder="Password">
+                    <p id="wrongpass"> Either username or password is wrong</p>
+                    <button type="button" id="signbutton">Sign In</button>
+                    
+                    <p class="login-link">
+                        Don't have an account? <a href="{% url 'myapp:RegisterPage1' %}">Register</a>
+                    </p>
+
+                </div>
+            </div>
+        </div>
+        
+        <link rel="stylesheet" href="{% static 'cssapp1/SignIn.css' %}">
+
+        <!-- <meta name="csrf-token" content="{{ csrf_token }}"> -->
+        <script>
+            // const csrftoken = document.querySelector('[name=csrf-token]').content;
+            let abortcontroller = null
+            const csrftoken = getCookie('csrftoken')
+
+
+            document.getElementById('signbutton').addEventListener('click', function(){
+                let username = document.getElementById('username').value
+                let password = document.getElementById('password').value
+
+               
+                console.log(username, password)
+
+                if (!(username.trim() === '' ||  password.trim() === '')){
+                    if (abortcontroller){
+                        abortcontroller.abort()
+                    }
+
+                    abortcontroller = new AbortController
+                    SignInUsername(username, password, abortcontroller.signal)
+
+                }
+                else {
+                    console.log('Nopeee')
+                }
+            })
+
+
+            async function SignInUsername(username, password, signal){
+                
+                let response = await fetch('/ajax/SignInUsernameExists/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type':'application/json',
+                        'X-CSRFToken': csrftoken,
+                    },
+                    body: JSON.stringify({username:username, password:password}),
+                    signal:signal
+                })
+
+                let data = await response.json()
+                console.log(data)
+                if (data.passed){
+                    // window.location.replace('main/')
+                    window.location.href = '/viewcourts/yerevan/'
+                }
+                else {
+                    document.getElementById('wrongpass').style.display = 'block'
+                    
+                    // document.getElementById('SignInError').textContent = 'Either username or username is wrong'
+                }
+            }
+
+            
+            function getCookie(name){
+                let cookivalue = null
+
+                if (document.cookie && document.cookie !== ''){
+                    const cookies = document.cookie.split(';')
+                    console.log(cookies)
+                    for (let cookie of cookies){
+                        cookie = cookie.trim();
+                        if (cookie.startsWith(name)){
+                            cookivalue = decodeURIComponent(cookie.substring(name.length + 1))
+                            break
+                        }
+                    }
+                }
+                return cookivalue
+            }
+        </script>
+    </body>
+</html>

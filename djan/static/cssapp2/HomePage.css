@@ -1,0 +1,139 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f4f4f4;
+}
+
+/* .back-arrow {
+    margin-top: 40px;
+} */
+
+.header {
+    /* background-color: #0c3b71; */
+    background-color: #BE5103;
+    color: rgb(255, 255, 255);
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h2 {
+    font-size: 32px;
+    font-weight: normal;
+}
+
+.header h3 {
+    font-size: 20px;
+    font-weight: normal;
+    text-align: right;
+    line-height: 1.4;
+}
+
+h2 {
+    padding: 20px 40px;
+    color: white;
+}
+
+h2:first-of-type {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+
+#container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    padding: 40px;
+    max-width: 1400px;
+    margin: auto;
+    align-items: start;
+    justify-items: start;
+}
+
+.court-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    width: 100%;
+    max-width: 400px;
+    cursor: pointer;
+}
+
+.court-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+}
+
+.court-img-wrapper {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.court-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.court-card:hover img {
+    transform: scale(1.08);
+}
+
+.court-info {
+    padding: 16px;
+}
+.court-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+}
+.location {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.price {
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-align: right;
+}
+
+
+#button_container {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px;
+}
+
+.hidden {
+    display: none;
+}
+
+.show {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#previous, #next {
+    background-color: #707a85;
+    height: 40px;
+    width: 60px;
+    border-radius: 20%;
+    border: none;
+    cursor: pointer;
+    color: white;
+}

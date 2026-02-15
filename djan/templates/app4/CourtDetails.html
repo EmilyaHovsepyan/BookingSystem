@@ -1,0 +1,363 @@
+{% load static %}
+
+<html>
+    <head>
+        <link rel="stylesheet" href="{% static 'cssapp4/CourtDetails.css' %}">
+    </head>
+    <body>
+        <div class="header">
+            <h2 id="welcometext"></h2>
+            <h3>Book your dream court<br>In YEREVAN</h3>
+        </div>
+
+        <div class="container">
+            <div class="left">
+                <!-- Back arrow -->
+                <div id="divback"><a href="/viewcourts/yerevan/" class="back-arrow">←</a></div>
+                
+                <div class="main-img-container">
+                    <img id="main-img" src="" alt="Main Court Image">
+                </div>
+
+                <div class="hover-images">
+                    <img id="hover1" src="" alt="">
+                    <img id="hover2" src="" alt="">
+                    <img id="hover3" src="" alt="">
+                </div>
+            </div>
+
+            <div class="right">
+                <div class="court-name" id="court-name"></div>
+                
+                <div class="court-info">
+                    <div class="info-row">
+                        <img src="{% static 'imageapp4/loc.jpg' %}" class="icon-img">
+                        <p id="court-location"></p>
+                    </div>
+                    <div class="info-row">
+                        <img src="{% static 'imageapp4/phond.png' %}" class="icon-img">
+                        <p id="court-phone"></p>
+                    </div>
+                    
+
+                    <div class="info-row">
+                        <p id="court-quantity"></p>
+                    </div>
+
+                    <div class="info-row">
+                        <p id="court-surface"></p>
+                    </div>
+
+                    <div class="info-row">
+                        <img src="{% static 'imageapp4/price.jpg' %}" class="icon-img">
+                        <p id="court-price"></p>
+                    </div>
+
+                </div>
+
+                <div class="book-section">
+                    
+                    <p class="select-date">*select a date</p>
+                    <div id="booking-days"></div>
+                    <div id="timeGrid">
+                        <!-- <p id="timeGridtext">February 16bbb</p> -->
+                    </div>
+                    <button id="book-btn">Book A Court</button>
+                </div>
+            </div>
+        </div>
+        <meta name="csrf-token" content="{{ csrf_token }}">
+        <script>
+            const csrftoken = document.querySelector('[name=csrf-token]').content;
+
+            const data =  JSON.parse("{{data|escapejs}}")
+            let prev = null
+            let time = null
+            let abortcontroller = null
+
+            const idd = data.id
+
+            let k = ''
+
+            document.getElementById('court-name').textContent = data.name;
+            document.getElementById('court-location').textContent = data.location;
+            document.getElementById('court-phone').textContent = data.phone_number
+            document.getElementById('court-quantity').innerHTML = `<span class = "label">Quantity:</span> ${data.quantity} courts`;
+            document.getElementById('court-surface').innerHTML = `<span class = "label">Surface:</span> ${data.surface}`
+            document.getElementById('court-price').textContent = `${data.price} AMD/Hour`
+
+            document.getElementById('welcometext').textContent = `Welcome ${data.username}`
+
+            document.getElementById('main-img').src = data.image_main
+            document.getElementById('hover1').src = data.image_hover1;
+            document.getElementById('hover2').src = data.image_hover2;
+            document.getElementById('hover3').src = data.image_hover3
+
+
+            const mainimg = document.getElementById('main-img')
+            document.querySelectorAll('.hover-images img').forEach(img => {
+                img.addEventListener('mouseenter', function(){
+                    if(time){
+                        clearTimeout(time)
+                    }
+                    mainimg.src = img.src
+                })
+                img.addEventListener('mouseleave', function() {
+                    if (time){
+                        clearTimeout(time)
+                    }
+                    time = setTimeout(() => {
+                        mainimg.src = data.image_main
+                    },200)
+                })
+            })
+
+
+            let bookingDiv = document.getElementById('booking-days')
+            
+            for (let i = 0; i < 7; i++ ){
+                let date = new Date()
+                date.setDate(date.getDate() + i)
+                let options = {day:'numeric', month:'long'}
+                let formatted = date.toLocaleDateString('en-GB', options)
+
+
+                let button = document.createElement('button')
+                button.className = 'day-btn'
+                button.innerText = formatted
+
+                bookingDiv.appendChild(button)
+
+                button.addEventListener('click', function(e){
+                    
+                    if (abortcontroller) {
+                        abortcontroller.abort()
+                    }
+
+                    abortcontroller = new AbortController()
+                    console.log('empty bed')
+                    if (prev) {
+                        prev.classList.remove('selected')
+                    }
+                    button.classList.add('selected')
+                    prev = button
+                    document.getElementById('timeGrid').style.display = 'grid'
+
+                    console.log(formatted)
+
+                    ajaxDate(formatted, abortcontroller.signal)
+                    })
+            }
+
+
+            let startindex = null
+            let endindex = null
+            let mouseindex = null
+            let slot = []
+
+            async function ajaxDate(date, signal) {
+
+                let response = await fetch('/bookcourt/ajax/Court/', {
+                    method:'POST',
+                    headers: {
+                        'Content-Type':'application/json',
+                        'X-CSRFToken':csrftoken
+                    },
+                    signal:signal,
+                    body: JSON.stringify({'date':date, 'id':idd})
+                })
+
+
+                let data = await response.json()
+
+                if (data.success) {
+                    k = date
+                    startindex = null
+                    endindex = null
+                    mouseindex = null
+                    slot = []
+                    
+                    console.log(data)
+                    
+                    const container = document.getElementById('timeGrid')
+                    container.innerHTML = ''
+
+                    const quantity = data.quantity
+                    let mapp = data.mapp
+                    let index = 0
+                    let t = null
+
+
+                    for (let hour = 7; hour < 24; hour ++){
+                        ['00', '30'].forEach(minute => {
+                            let div = document.createElement('div')
+                            div.className = 'timeblock';
+
+                            t = `${hour.toString()}:${minute}`
+                            div.textContent = t
+
+                            if (t in mapp && mapp[t] >= quantity){
+                                div.classList.add('reserved')
+                            }
+
+                            else {
+                                div.dataset.index = index
+                                div.addEventListener('click', (e) => HandleClick(e.target.dataset.index))
+                                div.addEventListener('mouseenter', (e) => MouseOnDiv(e.target.dataset.index))                     
+                                slot.push(div)
+                                index ++
+                            }
+                            // div1.textContent = `${hour.toString()}:${minute}`;
+                            container.appendChild(div)
+                        })  
+                    }// generate time slots
+
+                } // succes if
+            }  // AJAX PRCAV
+
+            document.getElementById('book-btn').addEventListener('click', async function(){
+
+                        if (startindex !== null && endindex != null){
+                            let res = []
+                            for(let i = startindex+1; i < endindex; i++){
+                                res.push(slot[i].textContent)
+                            }
+
+                            let response = await fetch('/bookcourt/ajax/BookCourt/', {
+
+                            method: 'POST',
+                            headers: {
+                                'Content-Type':'application/json',
+                                'X-CSRFToken':csrftoken
+                            },
+                            body: JSON.stringify({'timetable':res, 'bookday':k, 'id':idd})
+                            })
+
+                            let data = await response.json()
+
+                            if (data.success){
+                                console.log(window.location.href)
+                                slot = []
+                                window.location.reload()
+                            }
+                        }
+                    })
+            
+            function HandleClick(index) {
+                index = Number(index)
+
+                if (endindex !== null && startindex !== null){
+                    Remove2Highligh(startindex, endindex)
+                    RemoveHighligh(startindex, endindex, 'mouseselected')
+                    endindex = null
+                    startindex = null
+                }
+                else if (startindex === null){
+                    startindex = index
+                    slot[index].classList.add('selectedtimeleft')
+                }
+                else if ( endindex === null) {
+
+                    if(index <= startindex){
+                        slot[startindex].classList.remove('selectedtimeleft')
+                        startindex = index
+                        slot[index].classList.add('selectedtimeleft')
+
+                        endindex = null
+                    }
+                    else if(index - startindex == 1 ) {
+                    
+                        return
+                    }
+                    else{
+                        endindex = index
+                        slot[index].classList.remove('mouseselected')
+                        Add2Highligh(startindex, endindex)
+                    }
+                }
+            }
+            
+            function MouseOnDiv(index){
+                if (endindex !== null || startindex === null){
+                    return
+                }
+
+                if (mouseindex !== null){
+                    RemoveHighligh(startindex, mouseindex, 'mouseselected')
+                }
+
+                index = Number(index)
+                mouseindex = index
+                for (let i = startindex+1; i <= index; i++){
+                    slot[i].classList.add('mouseselected')
+                }
+            }
+
+            function Add2Highligh(start, end) {
+                slot[end].classList.add('selectedtimeright')
+                slot[start].classList.add('selectedtimeleft')
+            }
+            function Remove2Highligh(start, end) {
+                slot[start].classList.remove('selectedtimeleft')
+                slot[end].classList.remove('selectedtimeright')
+            }
+
+
+            function HighlightRange(start, end){
+                for (let i=start+1;i < end;i++){
+                    slot[i].classList.add('mouseselected')
+                }
+            }
+            function RemoveHighligh(start, end, classname){
+                for(let i = start; i <= end; i++){
+                    slot[i].classList.remove(`${classname}`)
+                }
+            }
+            
+            // async function BookButtonClick(){
+            //     if (startindex && endindex){
+            //         let res = []
+            //         for(let i = startindex+1; i < endindex; i++){
+            //             res.push(slot[i].textContent)
+            //         }
+
+            //         let response = await fetch('/j/ajax/BookCourt/', {
+            //             method: 'POST',
+            //             headers: {
+            //                 'Content-Type':'application/json',
+            //                 'X-CSRFToken':csrftoken
+            //             },
+            //             body: JSON.stringify({'timetable':res, 'bookday':formatted})
+            //         })
+            //         let data = await response.json()
+
+            //         // if (data.success){
+            //         //     location.reload()
+            //         //     console.log('jjj')
+            //         // }
+            //     }
+            // }
+
+            // const container = document.getElementById('timeGrid')
+            // let index = 0
+            // let slot = []
+            // // let startindex = null
+            // // let endindex = null
+
+            // for (let hour = 7; hour < 24; hour++){
+            //     ['00', '30'].forEach(i => {
+            //         let div = document.createElement('div')
+            //         div.className = 'timeblock'
+            //         div.textContent = `${hour.toString()}:${i}`
+            //         div.dataset.index = index
+            //         slot.push(div)
+            //         index++
+            //         container.appendChild(div)
+                
+            //     })
+            // }
+            
+
+        </script>
+    </body>
+</html>

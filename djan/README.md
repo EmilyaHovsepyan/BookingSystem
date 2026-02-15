@@ -1,22 +1,66 @@
-# 🎾 Tennis Court Booking - Yerevan
+# 🏟️ Booking System – Court Reservation Platform
 
-A web application for browsing and booking tennis courts across Yerevan, Armenia. Users can discover available courts, check real-time availability, and receive booking confirmations directly via Telegram.
+A full-featured sports court booking platform built with **Django**.  
+The system allows users to register, manage accounts, view available courts, and book time slots through an automated reservation engine.
 
-## 📖 About The Project
+---
 
-This is a Django-based web application that simplifies the process of finding and booking tennis courts in Yerevan. The platform provides a seamless user experience with AJAX-powered interactions, allowing tennis enthusiasts to easily reserve court time at their preferred venues.
+## 🚀 Features
 
-### Key Features
+### 🔐 Authentication & User Accounts
+- User registration & login
+- Secure authentication using Django Auth
+- Personal booking history
+- Profile management
 
-- **User Authentication System** - Secure registration and login functionality
-- **Court Browsing** - View all available tennis courts in Yerevan with paginated listings
-- **Smart Filtering** - Search and filter courts based on various criteria (location, facilities, price, etc.)
-- **Real-time Availability** - Check court availability for specific time slots
-- **Easy Booking** - Reserve courts instantly with real-time availability checking
-- **Telegram Notifications** - Receive instant booking confirmations via Telegram bot
-- **Favorites System** - Save preferred courts for quick access and future bookings
-- **AJAX Integration** - Smooth, dynamic user experience without page reloads
+### 📅 Smart Booking System
+- View available courts
+- Select date and preferred time slot
+- Automatic availability validation
+- Prevents double-booking
+- Real-time booking confirmation
 
-### Project Status
+### ⚙️ Automated Reservation Logic
+- System checks if a court is available for the selected time
+- Automatically assigns an available court
+- Rejects booking if no courts are free
+- Ensures booking integrity
 
-🚧 **Currently in Progress** - This project is under active development with core features implemented and additional enhancements planned.
+### 📩 Telegram Notifications
+- Instant booking confirmation via Telegram Bot
+- Real-time user notifications
+
+### 🏟️ Court Management
+- Detailed court pages
+- Court location & description
+- Pricing and availability overview
+
+### ⭐ Review System
+- Users can leave reviews
+- Rating and feedback functionality
+
+---
+
+## 🛠️ Tech Stack
+
+- **Backend:** Django
+- **Database:** MySQL
+- **Authentication:** Django built-in auth system
+- **Notifications:** Telegram Bot API
+- **Frontend:** HTML, CSS, JavaScript
+
+---
+
+## 🧠 System Logic Overview
+
+1. User selects date and time.
+2. System checks for available courts.
+3. If available:
+   - Court is assigned automatically.
+   - Booking is saved in database.
+   - Confirmation is sent via Telegram.
+4. If unavailable:
+   - Booking is rejected.
+   - User receives appropriate feedback.
+
+---
